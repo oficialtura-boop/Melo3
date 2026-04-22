@@ -1,0 +1,990 @@
+
+# Voy a crear un archivo HTML completo con la calculadora de tarifas Melow
+# Este será un archivo estático que puede abrirse en cualquier navegador
+
+html_content = '''<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melow - Calculadora de Tarifas Taxi Buenaventura</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #f39c12;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            color: #bdc3c7;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .card-title {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #f39c12;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #ecf0f1;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1em;
+            outline: none;
+        }
+        
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        input[type="time"] {
+            color-scheme: dark;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .radio-option {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .radio-option input {
+            display: none;
+        }
+        
+        .radio-option label {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .radio-option input:checked + label {
+            background: #f39c12;
+            color: #1a1a2e;
+            font-weight: bold;
+            border-color: #f39c12;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        
+        .checkbox-option input[type="checkbox"] {
+            width: auto;
+            accent-color: #f39c12;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #f39c12;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .price-main {
+            font-size: 3em;
+            text-align: center;
+            color: #f39c12;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .price-detail {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            color: #f39c12;
+            font-size: 1.1em;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        
+        .badge-zone {
+            background: #3498db;
+            color: white;
+        }
+        
+        .badge-min {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .info-text {
+            font-size: 0.8em;
+            color: #95a5a6;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 200px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            border: 1px dashed rgba(255,255,255,0.3);
+        }
+        
+        .map-placeholder {
+            text-align: center;
+            color: #7f8c8d;
+        }
+        
+        .map-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .distance-info {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .share-btn {
+            background: #25d366;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .share-btn:hover {
+            background: #128c7e;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #f39c12;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .special-service {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .special-service h4 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .special-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .special-item {
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+        
+        .special-item .price {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 400px) {
+            .container {
+                padding: 10px;
+            }
+            .logo {
+                font-size: 2em;
+            }
+            .price-main {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚕 MELOW</div>
+            <div class="subtitle">Calculadora de Tarifas - Buenaventura</div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('calculadora')">📱 Calculadora</div>
+            <div class="tab" onclick="switchTab('tabla')">📋 Tabla de Tarifas</div>
+        </div>
+        
+        <div id="calculadora" class="tab-content active">
+            <div class="card">
+                <div class="card-title">🎯 Tipo de Servicio</div>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="tipo" id="privada" value="privada" checked>
+                        <label for="privada">🚗 Carrera Privada</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="tipo" id="colectivo" value="colectivo">
+                        <label for="colectivo">👥 Colectivo</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">📍 Origen y Destino</div>
+                
+                <div class="form-group">
+                    <label for="origen">Origen:</label>
+                    <select id="origen" onchange="updateDestino()">
+                        <option value="">Selecciona el origen...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destino">Destino:</label>
+                    <select id="destino">
+                        <option value="">Selecciona el destino...</option>
+                    </select>
+                </div>
+                
+                <div class="distance-info" id="distanceInfo" style="display:none;">
+                    <div>📏 Distancia estimada: <strong id="distancia">0</strong> km</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">⏰ Hora y Extras</div>
+                
+                <div class="form-group">
+                    <label for="hora">Hora del servicio:</label>
+                    <input type="time" id="hora" value="12:00">
+                </div>
+                
+                <div class="form-group">
+                    <label>Recargos adicionales:</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="dominical">
+                            <label for="dominical">📅 Domingo o Festivo (6am-6pm) +$200</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="desvio">
+                            <label for="desvio">🔄 Desvío del contratado +$1.800</label>
+                        </div>
+                        <div class="checkbox-option">
+                            <input type="checkbox" id="aeropuerto">
+                            <label for="aeropuerto">✈️ Servicio Aeropuerto (Zona 10)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="calcularTarifa()">💰 Calcular Tarifa</button>
+            
+            <div id="resultado" class="result card">
+                <div class="card-title">🧾 Resultado</div>
+                <div class="price-main" id="precioTotal">$0</div>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <span id="tipoServicio" class="badge badge-zone">Carrera Privada</span>
+                    <span id="zonaAplicada" class="badge badge-zone">Zona 1</span>
+                </div>
+                
+                <div class="price-detail">
+                    <div class="detail-row">
+                        <span>Tarifa base:</span>
+                        <span id="tarifaBase">$0</span>
+                    </div>
+                    <div class="detail-row" id="rowRecargoNocturno" style="display:none;">
+                        <span>🌙 Recargo nocturno (7pm-5am):</span>
+                        <span>+$1.000</span>
+                    </div>
+                    <div class="detail-row" id="rowRecargoDominical" style="display:none;">
+                        <span>📅 Recargo dominical/festivo:</span>
+                        <span>+$200</span>
+                    </div>
+                    <div class="detail-row" id="rowDesvio" style="display:none;">
+                        <span>🔄 Desvío:</span>
+                        <span>+$1.800</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>TOTAL:</span>
+                        <span id="totalFinal">$0</span>
+                    </div>
+                </div>
+                
+                <div class="info-text" id="infoText"></div>
+                
+                <button class="btn share-btn" onclick="compartirWhatsApp()">📱 Compartir por WhatsApp</button>
+            </div>
+        </div>
+        
+        <div id="tabla" class="tab-content">
+            <div class="card">
+                <div class="card-title">🚕 Tarifas por Zona (Carrera Privada)</div>
+                <div id="tablaZonas"></div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">👥 Tarifas Colectivo por Grupos</div>
+                <div id="tablaColectivo"></div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">✨ Servicios Especiales</div>
+                <div id="tablaEspeciales"></div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">📋 Recargos y Reglas</div>
+                <div style="font-size: 0.9em; line-height: 1.6;">
+                    <p>🌙 <strong>Recargo nocturno:</strong> 7:00 pm a 5:00 am → +$1.000</p>
+                    <p>📅 <strong>Recargo diurno dominical/festivo:</strong> 6:00 am a 6:00 pm → +$200</p>
+                    <p>🔄 <strong>Desvío:</strong> Todo desvío del inicialmente contratado → +$1.800</p>
+                    <p>📏 <strong>Carrera mínima:</strong> Menos de 2.5 km → $2.800</p>
+                    <p>⏰ <strong>Servicio por horas:</strong> $23.900/hora</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATOS DE BARRIOS POR COMUNA =====
+        const barriosPorComuna = {
+            1: ["Nayita", "Centenario", "La Isla"],
+            2: ["Vientos Libres Norte", "Monte Chino", "El Firme", "Capricho", "F. Paula Santander", "El Jorge", "Borrero Olaño", "Santa Rosa"],
+            3: ["Alfonso Lopez P.", "Alberto Lleras C."],
+            4: ["San Jose", "Muro Yusty", "Vientos Libres Sur", "Campo Alegre", "La Playita"],
+            5: ["Pascual de Andagoya", "La Palera", "Punta del Este", "Santa Cruz", "La Inmaculada", "Santa Fe", "Miramar", "Palo Seco", "Avenida al Puente del Piñal"],
+            6: ["El Porvenir", "El Campin", "El Jardin", "Brisas del Mar", "Miraflores", "El Oriente", "Isla de la Paz", "Barrio Naval", "Bosque Municipal", "La Comuna"],
+            7: ["Kennedy", "San Luis", "San Francisco", "Municipal", "Juan XXIII", "Eucaristico", "Rockefeller", "14 de Julio"],
+            8: ["Modelo", "Maria Eugenia", "Bella Vista", "El Cristal", "Transformacion", "Olimpico", "Los Laureles", "Univalle", "Ciudadela Colpuertos"],
+            9: ["San Buenaventura", "Doña Cesi", "12 de Abril", "6 de Enero", "Turbay Ayala", "Nueva Buenaventura", "Los Manglares"],
+            10: ["Independencia", "Urbanizacion Acuarela", "Carlos Holmes", "Las Americas", "Bolivar", "Camilo Torres", "Urbanizacion Bahia", "El Progreso", "Los Alamos", "Urbanizacion Confamar", "Bello Horizonte"],
+            11: ["El Dorado", "Antonio Nariño", "Cascajal", "El Carmen", "Nueva Colombia", "Los Pinos", "Panamericano", "Cristobal Colon", "El Futuro", "Gran Colombiana"],
+            12: ["El Triunfo", "20 de Julio", "El Reten", "Nueva Granada", "Las Palmas", "Nueva Frontera", "Matia Murumba", "Cabal Pombo", "El Caladas", "La Libertad", "La Gloria", "La Union", "El Ruiz", "Rafael Uribe", "El Cambio", "Nuevo Amanecer", "La Campiña", "Vista Hermosa", "Jorge E. Gaitan", "La Dignidad", "Brisas del Pacifico", "12 de Octubre", "Gamboa"]
+        };
+        
+        // ===== MAPEO ZONAS TARIFARIAS =====
+        const zonasTarifarias = {
+            1: { comunas: [1, 2], tarifa: 7300, nombre: "Zona 1" },
+            2: { comunas: [3, 4, 5], tarifa: 8000, nombre: "Zona 2", excepciones: ["Palo Seco", "Avenida al Puente del Piñal"] },
+            3: { comunas: [5, 6, 7], tarifa: 11000, nombre: "Zona 3", 
+                 incluye: ["La Palera", "Punta del Este", "Santa Cruz", "La Inmaculada", "Santa Fe", "Miramar"],
+                 excluye6: ["Miraflores", "El Oriente"],
+                 incluye7: ["Kennedy", "San Luis", "San Francisco", "Municipal", "Juan XXIII"] },
+            4: { comunas: [7, 8], tarifa: 11800, nombre: "Zona 4",
+                 incluye7: ["Eucaristico", "Rockefeller", "14 de Julio"],
+                 incluye8: ["Modelo", "Maria Eugenia"] },
+            5: { comunas: [6, 8], tarifa: 12900, nombre: "Zona 5",
+                 incluye6: ["Miraflores", "El Oriente"],
+                 incluye8: ["Bella Vista", "El Cristal", "Transformacion", "Olimpico", "Los Laureles", "Univalle"] },
+            6: { comunas: [6, 8, 9, 10, 11], tarifa: 14000, nombre: "Zona 6",
+                 incluye6: ["Bosque Municipal"],
+                 incluye8: ["Ciudadela Colpuertos"],
+                 incluye9: ["San Buenaventura", "Los Manglares", "Doña Cesi", "12 de Abril", "6 de Enero"],
+                 incluye10: ["Independencia"],
+                 incluye11: ["El Dorado", "Cristobal Colon", "El Carmen", "Cascajal", "Gran Colombiana"] },
+            7: { comunas: [9, 10, 11], tarifa: 14600, nombre: "Zona 7",
+                 incluye9: ["Nueva Buenaventura", "Turbay Ayala"],
+                 incluye10: ["Urbanizacion Acuarela", "Carlos Holmes", "Las Americas", "Bolivar", "Camilo Torres", "Urbanizacion Bahia", "El Progreso", "Los Alamos", "Urbanizacion Confamar", "Bello Horizonte"],
+                 incluye11: ["Panamericano", "Nueva Colombia", "El Futuro"] },
+            8: { comunas: [9, 12], tarifa: 15200, nombre: "Zona 8",
+                 incluye9: ["Nueva Buenaventura", "Turbay Ayala"],
+                 incluye12: "completa" },
+            9: { tarifa: 17400, nombre: "Zona 9", especial: true, destinos: ["Palacio del Coco", "Centro Recreacional Comfamar"] },
+            10: { tarifa: 28200, nombre: "Zona 10", especial: true, destinos: ["Aeropuerto Buenaventura - Zacarias"] }
+        };
+        
+        // ===== DISTANCIAS ESTIMADAS ENTRE COMUNAS (km) =====
+        // Matriz de distancias aproximadas basada en la geografía de Buenaventura
+        const distanciasComunas = {
+            1: { 1: 0, 2: 1.5, 3: 2.8, 4: 3.2, 5: 2.5, 6: 4.0, 7: 5.5, 8: 6.0, 9: 7.5, 10: 8.0, 11: 9.0, 12: 12.0 },
+            2: { 1: 1.5, 2: 0, 3: 2.0, 4: 2.5, 5: 1.8, 6: 3.5, 7: 5.0, 8: 5.5, 9: 7.0, 10: 7.5, 11: 8.5, 12: 11.5 },
+            3: { 1: 2.8, 2: 2.0, 3: 0, 4: 1.2, 5: 2.2, 6: 3.0, 7: 4.5, 8: 5.0, 9: 6.5, 10: 7.0, 11: 8.0, 12: 11.0 },
+            4: { 1: 3.2, 2: 2.5, 3: 1.2, 4: 0, 5: 2.8, 6: 2.8, 7: 4.0, 8: 4.5, 9: 6.0, 10: 6.5, 11: 7.5, 12: 10.5 },
+            5: { 1: 2.5, 2: 1.8, 3: 2.2, 4: 2.8, 5: 0, 6: 2.5, 7: 4.2, 8: 4.8, 9: 6.2, 10: 6.8, 11: 7.8, 12: 10.8 },
+            6: { 1: 4.0, 2: 3.5, 3: 3.0, 4: 2.8, 5: 2.5, 6: 0, 7: 2.0, 8: 2.5, 9: 4.0, 10: 4.5, 11: 5.5, 12: 8.5 },
+            7: { 1: 5.5, 2: 5.0, 3: 4.5, 4: 4.0, 5: 4.2, 6: 2.0, 7: 0, 8: 1.5, 9: 3.0, 10: 3.5, 11: 4.5, 12: 7.5 },
+            8: { 1: 6.0, 2: 5.5, 3: 5.0, 4: 4.5, 5: 4.8, 6: 2.5, 7: 1.5, 8: 0, 9: 2.5, 10: 3.0, 11: 4.0, 12: 7.0 },
+            9: { 1: 7.5, 2: 7.0, 3: 6.5, 4: 6.0, 5: 6.2, 6: 4.0, 7: 3.0, 8: 2.5, 9: 0, 10: 1.5, 11: 2.5, 12: 5.5 },
+            10: { 1: 8.0, 2: 7.5, 3: 7.0, 4: 6.5, 5: 6.8, 6: 4.5, 7: 3.5, 8: 3.0, 9: 1.5, 10: 0, 11: 2.0, 12: 5.0 },
+            11: { 1: 9.0, 2: 8.5, 3: 8.0, 4: 7.5, 5: 7.8, 6: 5.5, 7: 4.5, 8: 4.0, 9: 2.5, 10: 2.0, 11: 0, 12: 4.0 },
+            12: { 1: 12.0, 2: 11.5, 3: 11.0, 4: 10.5, 5: 10.8, 6: 8.5, 7: 7.5, 8: 7.0, 9: 5.5, 10: 5.0, 11: 4.0, 12: 0 }
+        };
+        
+        // ===== SERVICIOS ESPECIALES (QTH) =====
+        const serviciosEspeciales = {
+            "QTH-1": { nombre: "Cabañas", precio: 12300 },
+            "QTH-2": { nombre: "Portal", precio: 15500 },
+            "QTH-3": { nombre: "Parejas", precio: 15500 },
+            "QTH-4": { nombre: "El Caracol", precio: 16600 },
+            "QTH-5": { nombre: "La Española", precio: 13900 },
+            "QTH-6": { nombre: "Sol y Luna", precio: 12300 },
+            "QTH-7": { nombre: "Extasis", precio: 13900 },
+            "QTH-8": { nombre: "Pasiones Secretas", precio: 14700 },
+            "QTH-9": { nombre: "Otro Lugar", precio: 16600 },
+            "QTH-10": { nombre: "Pasion y Deseo", precio: 16600 },
+            "QTH-11": { nombre: "Royal Palace", precio: 12300 },
+            "QTH-12": { nombre: "Hotel Buenaventura", precio: 15500 },
+            "QTH-13": { nombre: "Garaje Rockefeller", precio: 12300 }
+        };
+        
+        // ===== COLECTIVO POR GRUPOS =====
+        const colectivoGrupos = {
+            "minima": { nombre: "Carrera Mínima", descripcion: "Menos de 2.5 km", precio: 2800 },
+            "grupo1": { nombre: "Grupo 1", descripcion: "Del centro hasta Rockefeller", precio: 3400 },
+            "grupo2": { nombre: "Grupo 2", descripcion: "Del centro hasta Bellavista", precio: 3500 },
+            "grupo3": { nombre: "Grupo 3", descripcion: "Del centro hasta Transformación", precio: 3600 },
+            "grupo4": { nombre: "Grupo 4", descripcion: "Del centro hasta La Independencia", precio: 4000 },
+            "grupo5": { nombre: "Grupo 5", descripcion: "Del centro hasta El Retén - Km 11", precio: 4300 },
+            "grupo6": { nombre: "Grupo 6", descripcion: "Del centro hasta Comuna 12 - Jesús Adolescente", precio: 4500 }
+        };
+        
+        // ===== TARIFAS RURALES =====
+        const tarifasRurales = {
+            "Parador del Pacifico": 32700,
+            "Corregimiento de Cordoba": 43600,
+            "Corregimiento de Zaragosa": 54500,
+            "Balneario Los Tubos": 76300,
+            "Balneario La Delfina a Puerto Aguadulce": 87200
+        };
+        
+        let resultadoActual = null;
+        
+        // ===== INICIALIZACIÓN =====
+        function init() {
+            populateSelects();
+            renderTablas();
+        }
+        
+        function populateSelects() {
+            const origen = document.getElementById('origen');
+            const destino = document.getElementById('destino');
+            
+            // Agregar barrios organizados por comuna
+            for (let comuna = 1; comuna <= 12; comuna++) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = `Comuna ${comuna}`;
+                
+                barriosPorComuna[comuna].forEach(barrio => {
+                    const option = document.createElement('option');
+                    option.value = `${comuna}|${barrio}`;
+                    option.textContent = barrio;
+                    optgroup.appendChild(option);
+                });
+                
+                origen.appendChild(optgroup.cloneNode(true));
+                destino.appendChild(optgroup.cloneNode(true));
+            }
+            
+            // Agregar servicios especiales
+            const optgroupEspeciales = document.createElement('optgroup');
+            optgroupEspeciales.label = "Servicios Especiales (QTH)";
+            
+            Object.entries(serviciosEspeciales).forEach(([codigo, servicio]) => {
+                const option = document.createElement('option');
+                option.value = `ESPECIAL|${codigo}`;
+                option.textContent = `${codigo} - ${servicio.nombre}`;
+                optgroupEspeciales.appendChild(option);
+            });
+            
+            // Agregar destinos rurales
+            const optgroupRural = document.createElement('optgroup');
+            optgroupRural.label = "Destinos Rurales";
+            
+            Object.entries(tarifasRurales).forEach(([destino, precio]) => {
+                const option = document.createElement('option');
+                option.value = `RURAL|${destino}`;
+                option.textContent = destino;
+                optgroupRural.appendChild(option);
+            });
+            
+            origen.appendChild(optgroupEspeciales.cloneNode(true));
+            destino.appendChild(optgroupEspeciales);
+            destino.appendChild(optgroupRural);
+        }
+        
+        function updateDestino() {
+            const origenValue = document.getElementById('origen').value;
+            const destino = document.getElementById('destino');
+            
+            if (!origenValue) return;
+            
+            const [tipoOrigen, barrioOrigen] = origenValue.split('|');
+            
+            // Mostrar distancia estimada
+            if (tipoOrigen !== 'ESPECIAL' && tipoOrigen !== 'RURAL') {
+                const comunaOrigen = parseInt(tipoOrigen);
+                // Calcular distancia promedio a todas las demás comunas
+                let distanciaPromedio = 0;
+                let count = 0;
+                
+                for (let i = 1; i <= 12; i++) {
+                    if (i !== comunaOrigen && distanciasComunas[comunaOrigen] && distanciasComunas[comunaOrigen][i]) {
+                        distanciaPromedio += distanciasComunas[comunaOrigen][i];
+                        count++;
+                    }
+                }
+                
+                if (count > 0) {
+                    distanciaPromedio = (distanciaPromedio / count).toFixed(1);
+                }
+            }
+        }
+        
+        function getZonaBarrio(comuna, barrio) {
+            // Determinar la zona tarifaria de un barrio según las reglas del decreto
+            
+            // Zona 9 y 10 son especiales
+            if (barrio === "Palacio del Coco" || barrio === "Centro Recreacional Comfamar") return 9;
+            if (barrio === "Aeropuerto Buenaventura - Zacarias" || barrio === "Aeropuerto Buenaventura" || barrio === "Zacarias") return 10;
+            
+            // Reglas por comuna y barrio específico
+            if (comuna === 1 || comuna === 2) return 1;
+            
+            if (comuna === 3) return 2;
+            if (comuna === 4) return 2;
+            
+            if (comuna === 5) {
+                if (["Palo Seco", "Avenida al Puente del Piñal", "Avenida al Puente del Piñas"].includes(barrio)) {
+                    return 2;
+                }
+                if (["La Palera", "Punta del Este", "Santa Cruz", "La Inmaculada", "Santa Fe", "Miramar"].includes(barrio)) {
+                    return 3;
+                }
+                return 2; // Default para comuna 5
+            }
+            
+            if (comuna === 6) {
+                if (["Miraflores", "El Oriente"].includes(barrio)) return 5;
+                if (["Bosque Municipal"].includes(barrio)) return 6;
+                return 3; // Default para comuna 6
+            }
+            
+            if (comuna === 7) {
+                if (["Kennedy", "San Luis", "San Francisco", "Municipal", "Juan XXIII", "Juan 23"].includes(barrio)) return 3;
+                if (["Eucaristico", "Rockefeller", "14 de Julio"].includes(barrio)) return 4;
+                return 3;
+            }
+            
+            if (comuna === 8) {
+                if (["Modelo", "Maria Eugenia"].includes(barrio)) return 4;
+                if (["Bella Vista", "El Cristal", "Transformacion", "Olimpico", "Los Laureles", "Univalle"].includes(barrio)) return 5;
+                if (["Ciudadela Colpuertos"].includes(barrio)) return 6;
+                return 5;
+            }
+            
+            if (comuna === 9) {
+                if (["San Buenaventura", "Doña Cesi", "12 de Abril", "6 de Enero", "Los Manglares"].includes(barrio)) return 6;
+                if (["Nueva Buenaventura", "Turbay Ayala"].includes(barrio)) return 7; // También pueden ser zona 8
+                return 7;
+            }
+            
+            if (comuna === 10) {
+                if (["Independencia"].includes(barrio)) return 6;
+                return 7;
+            }
+            
+            if (comuna === 11) {
+                if (["El Dorado", "Cristobal Colon", "El Carmen", "Cascajal", "Gran Colombiana"].includes(barrio)) return 6;
+                if (["Panamericano", "Nueva Colombia", "El Futuro"].includes(barrio)) return 7;
+                return 7;
+            }
+            
+            if (comuna === 12) {
+                return 8; // Comuna 12 completa es zona 8
+            }
+            
+            return 1; // Default
+        }
+        
+        function calcularDistancia(comunaOrigen, barrioOrigen, comunaDestino, barrioDestino) {
+            // Calcular distancia estimada basada en la matriz de comunas
+            if (distanciasComunas[comunaOrigen] && distanciasComunas[comunaOrigen][comunaDestino]) {
+                let distancia = distanciasComunas[comunaOrigen][comunaDestino];
+                
+                // Ajuste por barrios específicos dentro de la misma comuna
+                if (comunaOrigen === comunaDestino) {
+                    distancia = Math.max(0.5, distancia * 0.3); // Dentro de la misma comuna, distancia reducida
+                }
+                
+                return distancia;
+            }
+            
+            // Fallback: distancia basada en diferencia de números de comuna
+            return Math.abs(comunaDestino - comunaOrigen) * 1.5;
+        }
+        
+        function calcularTarifa() {
+            const tipoServicio = document.querySelector('input[name="tipo"]:checked').value;
+            const origenValue = document.getElementById('origen').value;
+            const destinoValue = document.getElementById('destino').value;
+            const horaValue = document.getElementById('hora').value;
+            const esDominical = document.getElementById('dominical').checked;
+            const hayDesvio = document.getElementById('desvio').checked;
+            const esAeropuerto = document.getElementById('aeropuerto').checked;
+            
+            if (!origenValue || !destinoValue) {
+                alert('Por favor selecciona origen y destino');
+                return;
+            }
+            
+            const [tipoOrigen, barrioOrigen] = origenValue.split('|');
+            const [tipoDestino, barrioDestino] = destinoValue.split('|');
+            
+            let tarifaBase = 0;
+            let distancia = 0;
+            let zonaOrigen = 0;
+            let zonaDestino = 0;
+            let info = "";
+            let esCarreraMinima = false;
+            
+            // ===== SERVICIO ESPECIAL (QTH) =====
+            if (tipoDestino === 'ESPECIAL' || tipoOrigen === 'ESPECIAL') {
+                const codigoQTH = tipoDestino === 'ESPECIAL' ? barrioDestino : barrioOrigen;
+                if (serviciosEspeciales[codigoQTH]) {
+                    tarifaBase = serviciosEspeciales[codigoQTH].precio;
+                    info = `Servicio Especial: ${serviciosEspeciales[codigoQTH].nombre}`;
+                }
+            }
+            // ===== DESTINO RURAL =====
+            else if (tipoDestino === 'RURAL') {
+                if (tarifasRurales[barrioDestino]) {
+                    tarifaBase = tarifasRurales[barrioDestino];
+                    info = `Destino Rural: ${barrioDestino}`;
+                }
+            }
+            // ===== SERVICIO NORMAL =====
+            else {
+                const comunaOrigen = parseInt(tipoOrigen);
+                const comunaDestino = parseInt(tipoDestino);
+                
+                zonaOrigen = getZonaBarrio(comunaOrigen, barrioOrigen);
+                zonaDestino = getZonaBarrio(comunaDestino, barrioDestino);
+                
+                distancia = calcularDistancia(comunaOrigen, barrioOrigen, comunaDestino, barrioDestino);
+                
+                // Mostrar distancia
+                document.getElementById('distancia').textContent = distancia.toFixed(1);
+                document.getElementById('distanceInfo').style.display = 'block';
+                
+                // ===== CARRERA MÍNIMA =====
+                if (distancia < 2.5) {
+                    tarifaBase = 2800;
+                    esCarreraMinima = true;
+                    info = `Carrera mínima: menos de 2.5 km (${distancia.toFixed(1)} km)`;
+                }
+                // ===== TAXI POR ZONAS =====
+                else {
+                    // Si ambos están en la misma zona, usar tarifa de esa zona
+                    if (zonaOrigen === zonaDestino) {
+                        tarifaBase = zonasTarifarias[zonaOrigen].tarifa;
+                        info = `Misma zona: ${zonasTarifarias[zonaOrigen].nombre}`;
+                    }
+                    // Si están en zonas diferentes, usar la tarifa más alta
+                    else {
+                        const zonaMayor = Math.max(zonaOrigen, zonaDestino);
+                        tarifaBase = zonasTarifarias[zonaMayor].tarifa;
+                        info = `Zonas diferentes: ${zonasTarifarias[zonaOrigen].nombre} → ${zonasTarifarias[zonaDestino].nombre}. Aplica tarifa de zona mayor.`;
+                    }
+                    
+                    // Ajuste por distancia para zonas cercanas
+                    if (distancia <= 3.0 && zonaOrigen !== zonaDestino) {
+                        // Si la distancia es corta pero zonas diferentes, podría aplicar carrera mínima
+                        // o una tarifa intermedia según criterio del taxista
+                        info += ` | Distancia corta entre zonas (${distancia.toFixed(1)} km). Considerar tarifa justa.`;
+                    }
+                }
+                
+                // Ajuste para aeropuerto
+                if (esAeropuerto || zonaDestino === 10 || zonaOrigen === 10) {
+                    tarifaBase = 28200;
+                    info = "Servicio Aeropuerto Buenaventura - Zacarías";
+                }
+            }
+            
+            // ===== APLICAR RECARGOS =====
+            let recargoNocturno = 0;
+            let recargoDominical = 0;
+            let recargoDesvio = 0;
+            
+            // Recargo nocturno (7pm - 5am)
+            const hora = parseInt(horaValue.split(':')[0]);
+            if (hora >= 19 || hora < 5) {
+                recargoNocturno = 1000;
+            }
+            
+            // Recargo dominical/festivo
+            if (esDominical) {
+                recargoDominical = 200;
+            }
+            
+            // Recargo desvío
+            if (hayDesvio) {
+                recargoDesvio = 1800;
+            }
+            
+            // ===== AJUSTE PARA COLECTIVO =====
+            if (tipoServicio === 'colectivo') {
+                // En colectivo, la tarifa es diferente (por grupos desde el centro)
+                // Si no es desde el centro, se puede aplicar un porcentaje de la tarifa privada
+                tarifaBase = Math.round(tarifaBase * 0.6); // 60% de la tarifa privada como estimado
+                info += " | Tarifa estimada para colectivo (compartido)";
+            }
+            
+            // ===== CALCULAR TOTAL =====
+            const total = tarifaBase + recargoNocturno + recargoDominical + recargoDesvio;
+            
+            // ===== MOSTRAR RESULTADO =====
+            document.getElementById('precioTotal').textContent = `$${total.toLocaleString('es-CO')}`;
+            document.getElementById('tarifaBase').textContent = `$${tarifaBase.toLocaleString('es-CO')}`;
+            document.getElementById('totalFinal').textContent = `$${total.toLocaleString('es-CO')}`;
+            
+            document.getElementById('tipoServicio').textContent = tipoServicio === 'privada' ? '🚗 Carrera Privada' : '👥 Colectivo';
+            document.getElementById('zonaAplicada').textContent = esCarreraMinima ? 'Carrera Mínima' : (zonaDestino > 0 ? `Zona ${zonaDestino}` : 'Especial');
+            
+            document.getElementById('rowRecargoNocturno').style.display = recargoNocturno > 0 ? 'flex' : 'none';
+            document.getElementById('rowRecargoDominical').style.display = recargoDominical > 0 ? 'flex' : 'none';
+            document.getElementById('rowDesvio').style.display = recargoDesvio > 0 ? 'flex' : 'none';
+            
+            document.getElementById('infoText').textContent = info;
+            
+            document.getElementById('resultado').style.display = 'block';
+            
+            // Guardar resultado para compartir
+            resultadoActual = {
+                origen: barrioOrigen,
+                destino: barrioDestino,
+                tipo: tipoServicio,
+                tarifaBase,
+                recargos: recargoNocturno + recargoDominical + recargoDesvio,
+                total,
+                distancia,
+                info
+            };
+        }
+        
+        function compartirWhatsApp() {
+            if (!resultadoActual) return;
+            
+            const tipoTexto = resultadoActual.tipo === 'privada' ? 'Carrera Privada' : 'Colectivo';
+            const mensaje = `🚕 *MELOW - Tarifa Estimada*%0A%0A` +
+                           `📍 *Origen:* ${resultadoActual.origen}%0A` +
+                           `🏁 *Destino:* ${resultadoActual.destino}%0A` +
+                           `🚗 *Tipo:* ${tipoTexto}%0A` +
+                           `📏 *Distancia:* ${resultadoActual.distancia.toFixed(1)} km%0A%0A` +
+                           `💰 *Tarifa Base:* $${resultadoActual.tarifaBase.toLocaleString('es-CO')}%0A` +
+                           `➕ *Recargos:* $${resultadoActual.recargos.toLocaleString('es-CO')}%0A` +
+                           `💵 *TOTAL:* $${resultadoActual.total.toLocaleString('es-CO')}%0A%0A` +
+                           `ℹ️ ${resultadoActual.info}%0A%0A` +
+                           `_Tarifas según Decreto 0048-2026 Buenaventura_`;
+            
+            window.open(`https://wa.me/?text=${mensaje}`, '_blank');
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        function renderTablas() {
+            // Tabla de zonas
+            let htmlZonas = '<table style="width:100%; font-size:0.85em;">';
+            htmlZonas += '<tr style="background:rgba(243,156,18,0.3)"><th>Zona</th><th>Comunas/Barrios</th><th>Tarifa</th></tr>';
+            
+            Object.entries(zonasTarifarias).forEach(([numero, zona]) => {
+                if (!zona.especial) {
+                    htmlZonas += `<tr><td>${zona.nombre}</td><td>${zona.comunas ? 'Comunas ' + zona.comunas.join(', ') : 'Ver detalle'}</td><td style="color:#f39c12; font-weight:bold;">$${zona.tarifa.toLocaleString('es-CO')}</td></tr>`;
+                }
+            });
+            htmlZonas += '</table>';
+            document.getElementById('tablaZonas').innerHTML = htmlZonas;
+            
+            // Tabla colectivo
+            let htmlColectivo = '<table style="width:100%; font-size:0.85em;">';
+            htmlColectivo += '<tr style="background:rgba(243,156,18,0.3)"><th>Grupo</th><th>Ruta</th><th>Precio</th></tr>';
+            
+            Object.entries(colectivoGrupos).forEach(([codigo, grupo]) => {
+                htmlColectivo += `<tr><td>${grupo.nombre}</td><td>${grupo.descripcion}</td><td style="color:#f39c12; font-weight:bold;">$${grupo.precio.toLocaleString('es-CO')}</td></tr>`;
+            });
+            htmlColectivo += '</table>';
+            document.getElementById('tablaColectivo').innerHTML = htmlColectivo;
+            
+            // Tabla especiales
+            let htmlEspeciales = '<div class="special-grid">';
+            Object.entries(serviciosEspeciales).forEach(([codigo, servicio]) => {
+                htmlEspeciales += `<div class="special-item"><strong>${codigo}</strong><br>${servicio.nombre}<br><span class="price">$${servicio.precio.toLocaleString('es-CO')}</span></div>`;
+            });
+            htmlEspeciales += '</div>';
+            document.getElementById('tablaEspeciales').innerHTML = htmlEspeciales;
+        }
+        
+        // Inicializar
+        init();
+    </script>
+</body>
+</html>'''
+
+# Guardar el archivo
+with open('/mnt/agents/output/melow_calculadora.html', 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+print("✅ Calculadora MELOW creada exitosamente")
+print("📁 Archivo guardado en: /mnt/agents/output/melow_calculadora.html")
+print("\n📱 Características incluidas:")
+print("  • Selección de origen/destino por comuna y barrio")
+print("  • Cálculo automático de distancia estimada")
+print("  • Determinación de zona tarifaria")
+print("  • Carrera mínima para distancias < 2.5 km")
+print("  • Recargos: nocturno, dominical, desvío")
+print("  • Modalidades: Carrera Privada y Colectivo")
+print("  • Servicios especiales (QTH) integrados")
+print("  • Destinos rurales incluidos")
+print("  • Compartir resultado por WhatsApp")
+print("  • Tabla completa de tarifas de referencia")
